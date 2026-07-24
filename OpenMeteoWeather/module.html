@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        :root{color-scheme:light dark;--blue:#24a8e0;--cyan:#8be1f3;--line:color-mix(in srgb,currentColor 17%,transparent);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+        *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;color:CanvasText}body{padding:8px}
+        .card{position:relative;height:100%;min-height:226px;padding:10px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,Canvas 94%,#dff7ff),color-mix(in srgb,Canvas 88%,#bceeff));overflow:hidden}
+        .title-space{height:28px}.main{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;height:102px;margin-top:4px}
+        .now{display:flex;align-items:center;min-width:0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:13px;background:color-mix(in srgb,Canvas 76%,#d9f7ff)}
+        .symbol{flex:0 0 62px;text-align:center;font-size:2.65rem;filter:drop-shadow(0 5px 7px #22678225)}
+        .copy{min-width:0}.temperature{display:block;color:color-mix(in srgb,var(--blue) 78%,CanvasText);font-size:1.85rem;line-height:1;font-weight:850;letter-spacing:-.05em}.temperature small{font-size:.65rem;letter-spacing:0}
+        .condition{display:block;margin-top:6px;overflow:hidden;opacity:.72;font-size:.63rem;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+        .metrics{display:grid;grid-template-rows:repeat(3,1fr);gap:5px}.metric{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border:1px solid var(--line);border-radius:9px}.metric span{opacity:.6;font-size:.55rem;font-weight:750}.metric strong{font-size:.72rem}
+        .forecast-box{height:calc(100% - 143px);min-height:70px;margin-top:7px;padding:6px 7px;border:1px solid var(--line);border-radius:12px}
+        .forecast-head{height:14px;opacity:.58;font-size:.5rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+        .forecast{display:grid;grid-template-columns:repeat(var(--columns,6),minmax(0,1fr));gap:4px;height:calc(100% - 14px)}
+        .hour{display:grid;place-items:center;align-content:center;min-width:0;border-radius:8px;background:color-mix(in srgb,Canvas 72%,#dff8ff);font-size:.55rem}.hour time{opacity:.65;font-weight:700}.hour i{font-size:1.25rem;font-style:normal;line-height:1.15}.hour strong{font-size:.7rem}
+        .empty{grid-column:1/-1;align-self:center;opacity:.6;text-align:center;font-size:.65rem}.offline{position:absolute;z-index:5;inset:auto 18px 18px;padding:7px 10px;border:1px solid #dc4d5e;border-radius:9px;background:color-mix(in srgb,#dc4d5e 16%,Canvas);color:#b63144;font-size:.65rem}
+        [hidden]{display:none!important}@media(max-width:500px){.symbol{flex-basis:48px;font-size:2.1rem}.temperature{font-size:1.55rem}.forecast{gap:2px}.hour{font-size:.48rem}.hour i{font-size:1rem}}
+    </style>
+</head>
+<body>
+<section class="card">
+    <div class="title-space" aria-hidden="true"></div>
+    <div class="main">
+        <div class="now"><div class="symbol" id="symbol">☁️</div><div class="copy"><strong class="temperature"><span id="temperature">–</span> <small>°C</small></strong><span class="condition" id="condition">–</span></div></div>
+        <div class="metrics"><div class="metric"><span>Gefühlt</span><strong id="feels">–</strong></div><div class="metric"><span>Feuchte</span><strong id="humidity">–</strong></div><div class="metric"><span>Wind</span><strong id="wind">–</strong></div></div>
+    </div>
+    <div class="forecast-box"><div class="forecast-head">Nächste Stunden</div><div class="forecast" id="forecast"></div></div>
+    <div class="offline" id="offline" hidden></div>
+</section>
+<script>
+const $=id=>document.getElementById(id),num=(v,d=1)=>Number(v).toFixed(d).replace('.',',');
+function icon(code,day=true){if(code===0)return day?'☀️':'🌙';if(code<=2)return day?'🌤️':'☁️';if(code===3)return'☁️';if(code===45||code===48)return'🌫️';if([51,53,55,56,57].includes(code))return'🌦️';if([61,63,65,66,67,80,81,82].includes(code))return'🌧️';if([71,73,75,77,85,86].includes(code))return'🌨️';if(code>=95)return'⛈️';return'🌡️'}
+function render(s){$('temperature').textContent=num(s.temperature);$('condition').textContent=s.condition||'Wetterlage unbekannt';$('symbol').textContent=icon(Number(s.weatherCode),!!s.isDay);$('feels').textContent=`${num(s.feels)} °C`;$('humidity').textContent=`${num(s.humidity,0)} %`;$('wind').textContent=`${num(s.wind)} km/h`;$('forecast').replaceChildren();const hours=s.forecast||[];$('forecast').style.setProperty('--columns',Math.max(1,hours.length));for(const h of hours){const el=document.createElement('div');el.className='hour';el.title=h.condition||'';const t=document.createElement('time');t.textContent=h.timestamp?String(new Date(h.timestamp*1000).getHours()).padStart(2,'0'):'';const i=document.createElement('i');i.textContent=icon(Number(h.weatherCode),!!h.isDay);const v=document.createElement('strong');v.textContent=`${num(h.temperature,0)}°`;el.append(t,i,v);$('forecast').append(el)}if(!$('forecast').children.length){const e=document.createElement('div');e.className='empty';e.textContent='Noch keine Vorhersage verfügbar';$('forecast').append(e)}$('offline').hidden=!!s.valid;$('offline').textContent=s.error||'Wetterdaten sind momentan veraltet'}
+function handleMessage(data){render(typeof data==='string'?JSON.parse(data):data)}render(__INITIAL_STATE__);
+</script>
+</body>
+</html>
