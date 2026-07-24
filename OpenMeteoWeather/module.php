@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-class OpenMeteoWetterKachel extends IPSModule
+class OpenMeteoWetter extends IPSModule
 {
     public function Create()
     {
@@ -219,7 +219,7 @@ class OpenMeteoWetterKachel extends IPSModule
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_TIMEOUT => 25,
-            CURLOPT_USERAGENT => 'Symcon-OpenMeteo-Wetter/1.1',
+            CURLOPT_USERAGENT => 'Symcon-OpenMeteo-Wetter/1.2',
             CURLOPT_HTTPHEADER => ['Accept: application/json', 'Accept-Language: de']
         ]);
         $data = curl_exec($ch);
