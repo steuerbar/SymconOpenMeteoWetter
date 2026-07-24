@@ -1,0 +1,12 @@
+{
+  "id": "{18199ADD-B4FB-4D2B-B910-0A0611FFC8F0}",
+  "author": "steuerbar",
+  "name": "OpenMeteo Wetter",
+  "url": "https://github.com/steuerbar/SymconOpenMeteoWetter",
+  "compatibility": {
+    "version": "7.1"
+  },
+  "version": "1.0",
+  "build": 1,
+  "date": 1784851200
+}
