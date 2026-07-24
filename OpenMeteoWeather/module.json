@@ -1,11 +1,10 @@
 {
   "id": "{9E5F2260-D20A-4652-962E-328EDE9C61B3}",
-  "name": "OpenMeteo Wetter Kachel",
+  "name": "OpenMeteo Wetter",
   "type": 3,
   "vendor": "steuerbar",
   "aliases": [
-    "Open-Meteo Wetter",
-    "Wetter Kachel"
+    "Open-Meteo Wetter"
   ],
   "parentRequirements": [],
   "childRequirements": [],
